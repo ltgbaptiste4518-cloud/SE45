@@ -1,4 +1,5 @@
-<!doctype html>
+
+  <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SE45 · Syndicat des élèves de la 4e5</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap"><style id="css">:root{--bg:#FBF7EF;--ink:#1F2937;--mute:#667085;--line:#E7DFCF;--card:#FFFFFF;--soft:#F3EEE2;--acc:#2F5BFF;--on-acc:#FFFFFF;--cork:#D9B98A;--frame:#8B6B47;--warn:#B45309;--ok:#15803D;--danger:#B42318;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171F;--ink:#ECEFF4;--mute:#A3ABBA;--line:#2A2F3B;--card:#1D222C;--soft:#232937;--acc:#7C9BFF;--on-acc:#0E1118;--cork:#5B4630;--frame:#3B2D1F;--warn:#F5B454;--ok:#6EE7A0;--danger:#FF8A80;color-scheme:dark}}
@@ -97,10 +98,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .err{margin:0;color:var(--danger);font-weight:700;min-height:1.2em}
 .evtag{margin:0}
 .evtag b{color:var(--c)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:50;max-width:92vw}
+.account{display:flex;gap:7px;align-items:center;margin-left:auto;flex-wrap:wrap}.account .btn{padding:6px 11px;font-size:.85rem}.account-name{font-weight:800;color:var(--mute);font-size:.85rem}.auth-note{font-size:.85rem;color:var(--mute);margin:0}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:50;max-width:92vw}
 @media (max-width:640px){.lrow{grid-template-columns:1fr auto}.lrow b{grid-column:1/-1}.pi.sm{width:100%}}
 @media (prefers-reduced-motion:reduce){.pi{transition:none}}
-</style></head><body><div id="root"></div><script type="application/json" id="seed">{"v": 1, "postits": [{"id": "seed1", "t": "Bienvenue sur SE45 !", "x": "Ici, on partage les infos utiles de la 4e5 : rappels, idées, sorties et évals. Épingle ce qui est important et reste respectueux.", "c": "Info", "k": "jaune", "a": "Les délégués", "p": true, "at": "2026-12-05T08:00:00.000Z"}, {"id": "seed2", "t": "Comment noter une éval ?", "x": "Onglet « Évals » puis « Ajouter une éval » : choisis le jour, la matière et le sujet. Vérifie toujours l’info avec ton professeur.", "c": "Rappel", "k": "bleu", "a": "Les délégués", "p": false, "at": "2026-12-05T08:05:00.000Z"}], "evals": [], "updated": ""}</script><script id="app">(function(){
+</style></head><body><div id="root"></div><script type="application/json" id="seed">{"v": 1, "postits": [{"id": "seed1", "t": "Bienvenue sur SE45 !", "x": "Ici, on partage les infos utiles de la 4e5 : rappels, idées, sorties et évals. Épingle ce qui est important et reste respectueux.", "c": "Info", "k": "jaune", "a": "Les délégués", "p": true, "at": "2026-12-05T08:00:00.000Z"}, {"id": "seed2", "t": "Comment noter une éval ?", "x": "Onglet « Évals » puis « Ajouter une éval » : choisis le jour, la matière et le sujet. Vérifie toujours l’info avec ton professeur.", "c": "Rappel", "k": "bleu", "a": "Les délégués", "p": false, "at": "2026-12-05T08:05:00.000Z"}], "evals": [], "updated": ""}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script id="app">(function(){
 "use strict";
 const HEAD='<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SE45 · Syndicat des élèves de la 4e5</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">';
 const $=(s,r)=>(r||document).querySelector(s);
@@ -134,12 +135,15 @@ const LK="se45:v1";
 let LOC={postits:[],evals:[],done:{}};
 try{const s=JSON.parse(localStorage.getItem(LK));if(s&&Array.isArray(s.postits)&&Array.isArray(s.evals)){LOC.postits=s.postits;LOC.evals=s.evals;LOC.done=s.done&&typeof s.done==="object"?s.done:{}}}catch(e){}
 const saveL=()=>{try{localStorage.setItem(LK,JSON.stringify(LOC))}catch(e){}};
-let CAN=false,MODE="local",VIEW="home",CAT="Tout",Q="",EVMODE="semaine";
+let CAN=false,MODE="visiteur",VIEW="home",CAT="Tout",Q="",EVMODE="semaine";
+let sb=null,AUTH=null,PROFILE=null,cloudReady=false,cloudBusy=false;
+const SUPABASE_URL="https://cjlnwhxxnzcolmibeiwv.supabase.co";
+const SUPABASE_KEY="sb_publishable_beaJjBe1AD85BtRdn-05SA_hmi_ekQd";
 const startWeek=()=>{const t=today(),m=monday(t);return t.getDay()===0||t.getDay()===6?addD(m,7):m};
 let WEEK=startWeek();
 const allPostits=()=>SEED.postits.map(p=>Object.assign({},p,{sc:"c"})).concat(LOC.postits.map(p=>Object.assign({},p,{sc:"p"})));
 const allEvals=()=>SEED.evals.map(e=>Object.assign({},e,{sc:"c"})).concat(LOC.evals.map(e=>Object.assign({},e,{sc:"p"})));
-const canTouch=x=>x.sc==="p"||CAN;
+const canTouch=x=>!!AUTH&&(CAN||x.user_id===AUTH.id);
 /* ---------- protection des infos privées ---------- */
 function privacyIssue(s){
   const t=String(s);
@@ -148,44 +152,106 @@ function privacyIssue(s){
   if(/(?:\+?33|\b0)\s?[1-9](?:[\s.\-]?\d{2}){4}/.test(t)||/\d{9,}/.test(t.replace(/[\s.\-]/g,"")))return"Retire le numéro de téléphone : on ne partage pas d’infos privées ici.";
   return"";
 }
-/* ---------- publication pour la classe (délégués) ---------- */
-function buildDoc(st){
-  const css=$("#css").textContent,app=$("#app").textContent;
-  const seed=JSON.stringify(st).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
-  return HEAD+'<style id="css">'+css+'</style></head><body><div id="root"></div><script type="application/json" id="seed">'+seed+'<\/script><script id="app">'+app+'<\/script></body></html>';
+/* ---------- synchronisation Supabase ---------- */
+function fromPostit(r){
+  return {id:r.id,t:r.title||"",x:r.body||"",c:r.category||"Info",k:r.color||"jaune",
+    a:r.signature||"",p:!!r.pinned,at:r.created_at||new Date().toISOString(),user_id:r.user_id||null};
 }
-let pt=null,pubBusy=false;
-function pub(){clearTimeout(pt);status("Publication pour la classe…");pt=setTimeout(doPublish,900)}
-function diffAdded(base,work){const ids=new Set(base.map(x=>x.id));return work.filter(x=>!ids.has(x.id))}
-async function doPublish(retry){
-  if(pubBusy)return;pubBusy=true;
+function fromEval(r){
+  return {id:r.id,d:r.event_date,m:r.subject||"Autre",k:r.kind||"Évaluation",
+    s:r.topic||"",x:r.details||"",at:r.created_at||new Date().toISOString(),user_id:r.user_id||null};
+}
+function toPostit(p){
+  return {id:p.id,user_id:AUTH.id,title:p.t||"",body:p.x,category:p.c||"Info",
+    color:p.k||"jaune",signature:p.a||"",pinned:!!p.p};
+}
+function toEval(e){
+  return {id:e.id,user_id:AUTH.id,event_date:e.d,subject:e.m,kind:e.k,topic:e.s,details:e.x||""};
+}
+function normalizeUsername(v){
+  return String(v||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9_-]/g,"");
+}
+async function refreshCloud(){
+  if(!sb)return;
+  cloudBusy=true;status("Chargement des publications…");
   try{
-    const a=await claude.use("artifact");
-    if(!a)throw{code:"not_granted"};
-    SEED.updated=new Date().toISOString();
-    await a.publish(buildDoc(SEED));
-    BASE=JSON.parse(JSON.stringify(SEED));
-    status("");
-  }catch(e){
-    const c=e&&e.code;
-    if(c==="conflict"){status("");pubBusy=false;return}
-    if(c==="upstream_error"&&!retry){pubBusy=false;setTimeout(()=>doPublish(true),1000+Math.random()*800);return}
-    if(c==="not_writer"||c==="not_granted"||c==="capability_disabled"||c==="capability_removed"||c==="not_declared"){
-      const np=diffAdded(BASE.postits,SEED.postits),ne=diffAdded(BASE.evals,SEED.evals);
-      SEED=JSON.parse(JSON.stringify(BASE));LOC.postits=np.concat(LOC.postits);LOC.evals=ne.concat(LOC.evals);saveL();
-      CAN=false;MODE="lecture";
-      toast("Tu ne peux pas publier pour la classe : tes ajouts sont gardés sur cet appareil (perso).");
-    }else if(c==="rate_limited")toast("Trop de publications d’affilée, réessaie dans un instant.");
-    else toast("La publication a échoué. Réessaie plus tard.");
-    status("");render();
-  }
-  pubBusy=false;
+    const [p,e]=await Promise.all([
+      sb.from("postits").select("*").order("created_at",{ascending:false}),
+      sb.from("evals").select("*").order("event_date",{ascending:true})
+    ]);
+    if(p.error)throw p.error;if(e.error)throw e.error;
+    SEED.postits=(p.data||[]).map(fromPostit);
+    SEED.evals=(e.data||[]).map(fromEval);
+    cloudReady=true;status("");
+  }catch(err){
+    console.error(err);status("Impossible de charger les publications. Vérifie la connexion Supabase.");
+    toast("Erreur de chargement des données partagées.");
+  }finally{cloudBusy=false;render()}
 }
-/* ---------- actions ---------- */
-function addItem(kind,item,scope){
+async function loadProfile(){
+  AUTH=(await sb.auth.getUser()).data.user||null;
+  PROFILE=null;CAN=false;
+  if(AUTH){
+    const q=await sb.from("profiles").select("username,role").eq("id",AUTH.id).maybeSingle();
+    if(q.error)console.error(q.error);
+    PROFILE=q.data||null;CAN=!!(PROFILE&&PROFILE.role==="admin");
+    MODE=CAN?"admin":"connecte";
+  }else MODE="visiteur";
+}
+function authDialog(){
+  const D=dialog("Connexion à SE45"),f=el("form","frm");
+  const mode=sel([["login","Me connecter"],["signup","Créer un compte"]],"login");
+  const pseudo=el("input");pseudo.autocomplete="username";pseudo.required=true;pseudo.minLength=3;pseudo.maxLength=20;pseudo.placeholder="Ton pseudo";
+  const pass=el("input");pass.type="password";pass.autocomplete="current-password";pass.required=true;pass.minLength=8;pass.placeholder="Mot de passe (8 caractères minimum)";
+  const err=el("p","err");const note=el("p","auth-note","Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, _ ou -). Pour Maïlys, utilise mailys.");
+  const ok=el("button","btn pri","Continuer");ok.type="submit";
+  f.append(fld("Action",mode),fld("Pseudo",pseudo),fld("Mot de passe",pass),note,err,ok);
+  mode.onchange=()=>{pass.autocomplete=mode.value==="signup"?"new-password":"current-password";ok.textContent=mode.value==="signup"?"Créer mon compte":"Me connecter"};
+  f.onsubmit=async ev=>{
+    ev.preventDefault();err.textContent="";
+    const username=normalizeUsername(pseudo.value),password=pass.value;
+    if(!/^[a-z0-9_-]{3,20}$/.test(username)){err.textContent="Pseudo invalide : 3 à 20 caractères, sans accent ni espace.";return}
+    if(password.length<8){err.textContent="Choisis un mot de passe d'au moins 8 caractères.";return}
+    ok.disabled=true;ok.textContent="Connexion…";
+    try{
+      const email=username+"@se45.local";
+      if(mode.value==="signup"){
+        const res=await sb.auth.signUp({email,password,options:{data:{username}}});
+        if(res.error)throw res.error;
+        if(!res.data.session){
+          err.textContent="Compte créé. La confirmation e-mail semble encore activée dans Supabase : désactive-la puis réessaie de te connecter.";
+          return;
+        }
+        toast("Compte créé ! Bienvenue sur SE45.");
+      }else{
+        const res=await sb.auth.signInWithPassword({email,password});
+        if(res.error)throw res.error;
+        toast("Connexion réussie !");
+      }
+      await loadProfile();await refreshCloud();D.close();
+    }catch(ex){
+      console.error(ex);
+      err.textContent=/already registered|already been registered|duplicate key/i.test(ex.message||"")
+        ?"Ce pseudo est déjà utilisé. Essaie de te connecter.":(ex.message||"Connexion impossible.");
+    }finally{ok.disabled=false;ok.textContent=mode.value==="signup"?"Créer mon compte":"Me connecter"}
+  };
+  D.d.append(f);setTimeout(()=>pseudo.focus(),30);
+}
+async function logout(){
+  if(!sb)return;
+  const r=await sb.auth.signOut();
+  if(r.error){toast("Déconnexion impossible.");return}
+  AUTH=null;PROFILE=null;CAN=false;MODE="visiteur";await refreshCloud();render();toast("Déconnecté.");
+}
+async function addItem(kind,item){
+  if(!AUTH){authDialog();toast("Connecte-toi pour publier.");return}
   const key=kind==="p"?"postits":"evals";
-  if(scope==="classe"&&CAN){SEED[key].unshift(item);pub()}else{LOC[key].unshift(item);saveL()}
-  render();
+  const payload=kind==="p"?toPostit(item):toEval(item);
+  status("Publication…");
+  const r=await sb.from(key).insert(payload);
+  if(r.error){console.error(r.error);status("");toast("Publication refusée : "+r.error.message);return}
+  await refreshCloud();toast("Ajout visible par toute la classe.");
 }
 function findItem(kind,id){
   const key=kind==="p"?"postits":"evals";
@@ -193,8 +259,28 @@ function findItem(kind,id){
   i=LOC[key].findIndex(x=>x.id===id);if(i>=0)return{arr:LOC[key],i:i,sc:"p"};
   return null;
 }
-function touch(kind,id,fn){const f=findItem(kind,id);if(!f)return;if(f.sc==="c"&&!CAN)return;fn(f.arr,f.i);if(f.sc==="c")pub();else saveL();render()}
-const removeItem=(kind,id)=>touch(kind,id,(a,i)=>{a.splice(i,1)});
+async function touch(kind,id,fn){
+  const f=findItem(kind,id);if(!f)return;
+  const item=f.arr[f.i];
+  if(!canTouch(item)){toast("Tu peux modifier uniquement tes propres ajouts.");return}
+  const before=JSON.parse(JSON.stringify(item));fn(f.arr,f.i);
+  const changed=f.arr[f.i],key=kind==="p"?"postits":"evals";
+  const patch=kind==="p"
+    ?{title:changed.t,body:changed.x,category:changed.c,color:changed.k,signature:changed.a,pinned:!!changed.p}
+    :{event_date:changed.d,subject:changed.m,kind:changed.k,topic:changed.s,details:changed.x||""};
+  const r=await sb.from(key).update(patch).eq("id",id);
+  if(r.error){f.arr[f.i]=before;toast("Modification refusée : "+r.error.message);render();return}
+  await refreshCloud();
+}
+async function removeItem(kind,id){
+  const f=findItem(kind,id);if(!f)return;
+  const item=f.arr[f.i];
+  if(!canTouch(item)){toast("Tu peux supprimer uniquement tes propres ajouts.");return}
+  const key=kind==="p"?"postits":"evals";
+  const r=await sb.from(key).delete().eq("id",id);
+  if(r.error){toast("Suppression refusée : "+r.error.message);return}
+  await refreshCloud();toast("Élément supprimé.");
+}
 const togglePin=id=>touch("p",id,(a,i)=>{a[i].p=!a[i].p});
 function updateItem(kind,id,patch){touch(kind,id,(a,i)=>{Object.assign(a[i],patch)})}
 /* ---------- petits utilitaires d’interface ---------- */
@@ -212,13 +298,10 @@ function dialog(title){
 }
 const fld=(l,inp,hint)=>{const w=el("label","fl");w.append(el("span","",l),inp);if(hint)w.append(el("small","",hint));return w};
 function sel(opts,val){const s=el("select");opts.forEach(o=>{const a=Array.isArray(o),p=el("option","",a?o[1]:o);p.value=a?o[0]:o;s.append(p)});if(val!==undefined)s.value=val;return s}
-function scopeField(){
-  if(!CAN)return null;
-  const s=sel([["classe","Toute la classe (publié)"],["perso","Moi seulement (perso)"]],"classe");
-  return fld("Visible par",s);
-}
+function scopeField(){return null}
 /* ---------- formulaires ---------- */
 function formPostit(ex){
+  if(!AUTH){authDialog();toast("Connecte-toi pour ajouter un post-it.");return}
   const D=dialog(ex?"Modifier le post-it":"Nouveau post-it"),f=el("form","frm");
   const t=el("input");t.maxLength=LIM.t;t.placeholder="Titre (facultatif)";t.value=ex?ex.t||"":"";
   const x=el("textarea");x.rows=5;x.maxLength=LIM.x;x.required=true;x.placeholder="Écris ton message…";x.value=ex?ex.x||"":"";
@@ -245,6 +328,7 @@ function formPostit(ex){
   D.d.append(f);setTimeout(()=>x.focus(),30);
 }
 function formEval(ex,dateStr){
+  if(!AUTH){authDialog();toast("Connecte-toi pour ajouter une évaluation.");return}
   const D=dialog(ex?"Modifier l’éval":"Ajouter une éval"),f=el("form","frm");
   const d=el("input");d.type="date";d.required=true;d.value=ex?ex.d:(dateStr||iso(addD(today(),1)));
   const m=sel(SUBJ.map(s=>s[0]),ex?ex.m:"Maths"),k=sel(KINDS,ex?ex.k:"Contrôle");
@@ -430,8 +514,8 @@ function viewRules(){
   s.append(ul);m.append(s);
   const s2=el("section","blk");s2.append(el("h2","","Comment ça marche"));
   const u2=el("ul","rules");
-  ["Les post-its et évals « classe » sont ceux des délégués : tout le monde les voit.","Ce que tu ajoutes sans être délégué reste « perso » : il n’est visible que sur ton appareil.","Tu peux sauvegarder tes ajouts perso ci-dessous et les recopier sur un autre appareil."].forEach(x=>u2.append(el("li","",x)));
-  s2.append(u2,el("p","mute","Statut actuel : "+(MODE==="delegue"?"délégué·e, tes ajouts « classe » sont publiés.":MODE==="lecture"?"lecture, tes ajouts restent sur cet appareil.":"hors ligne, tes ajouts restent sur cet appareil.")));
+  ["Les post-its et les évaluations sont partagés avec toute la classe.","Connecte-toi pour ajouter du contenu. Tu peux modifier et supprimer uniquement tes propres ajouts.","Les administrateurs peuvent gérer toutes les publications."].forEach(x=>u2.append(el("li","",x)));
+  s2.append(u2,el("p","mute","Statut actuel : "+(MODE==="admin"?"administrateur : gestion de toutes les publications.":MODE==="connecte"?"connecté : tes publications sont partagées.":"visiteur : consultation uniquement.")));
   m.append(s2);
   const s3=el("section","blk");s3.append(el("h2","","Mes ajouts perso"));
   const ta=el("textarea");ta.rows=4;ta.setAttribute("aria-label","Sauvegarde de mes ajouts perso");ta.placeholder="Ici apparaîtra le code de sauvegarde, ou colle un code pour l’importer.";
@@ -461,8 +545,16 @@ function render(){
   root.textContent="";
   const h=el("header","top"),b=el("div","badge","SE45"),t=el("div","ttl");
   t.append(el("h1","","Syndicat des élèves"),el("p","","Classe de 4e5"));
-  const pill=el("div","pill "+MODE,MODE==="delegue"?"Délégué·e · publication active":"Tes ajouts restent sur cet appareil");
-  h.append(b,t,pill);root.append(h);
+  const pill=el("div","pill "+MODE,MODE==="admin"?"Administrateur":MODE==="connecte"?"Connecté · publications partagées":"Visiteur · lecture seule");
+  h.append(b,t,pill);
+  const account=el("div","account");
+  if(AUTH){
+    account.append(el("span","account-name",(PROFILE&&PROFILE.username)||"Connecté"+(CAN?" · admin":"")));
+    const out=el("button","btn","Déconnexion");out.type="button";out.onclick=logout;account.append(out);
+  }else{
+    const login=el("button","btn pri","Connexion / Inscription");login.type="button";login.onclick=authDialog;account.append(login);
+  }
+  h.append(account);root.append(h);
   const nav=el("nav","tabs");nav.setAttribute("aria-label","Pages du site");
   TABS.forEach(x=>{const k=el("button","tab"+(VIEW===x[0]?" on":""),x[1]);if(VIEW===x[0])k.setAttribute("aria-current","page");k.onclick=()=>go(x[0]);nav.append(k)});
   root.append(nav);
@@ -471,12 +563,19 @@ function render(){
   const f=el("footer","foot");f.append(el("p","","SE45 · site des élèves de la 4e5. Fait par et pour les élèves."));root.append(f);
   if(VIEW==="board")drawBoard();
 }
-async function detect(){
-  if(!(window.claude&&claude.use)){MODE="local";return}
-  try{const u=await claude.use("user");CAN=!!(u&&(await u.canEdit()));MODE=CAN?"delegue":"lecture"}catch(e){CAN=false;MODE="lecture"}
+async function initSupabase(){
+  if(!window.supabase||!window.supabase.createClient){
+    MODE="visiteur";status("La bibliothèque de connexion n'a pas pu être chargée.");render();return;
+  }
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  await loadProfile();
+  await refreshCloud();
+  sb.auth.onAuthStateChange((_event,_session)=>{
+    setTimeout(async()=>{await loadProfile();await refreshCloud()},0);
+  });
   render();
 }
-render();detect();
+render();initSupabase();
 if(typeof globalThis.__SE45_TEST==="function")globalThis.__SE45_TEST({privacyIssue,buildDoc,addItem,removeItem,togglePin,updateItem,render,go,diffAdded,doPublish,allPostits,allEvals,monday,startWeek,rel,iso,pd,SEED:()=>SEED,LOC:()=>LOC,BASE:()=>BASE,setCan:v=>{CAN=v;MODE=v?"delegue":"lecture"},mode:()=>MODE,view:()=>VIEW,week:()=>WEEK,setWeek:w=>{WEEK=w},formPostit,formEval,showEval,copy,sortP});
 })();
 </script></body></html>
