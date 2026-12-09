@@ -137,7 +137,7 @@ try{const s=JSON.parse(localStorage.getItem(LK));if(s&&Array.isArray(s.postits)&
 const saveL=()=>{try{localStorage.setItem(LK,JSON.stringify(LOC))}catch(e){}};
 let CAN=false,MODE="visiteur",VIEW="home",CAT="Tout",Q="",EVMODE="semaine";
 let sb=null,AUTH=null,PROFILE=null,cloudReady=false,cloudBusy=false;
-const SUPABASE_URL="https://cjlnwhxxnzcolmibeiwv.supabase.co";
+const SUPABASE_URL="https://cjlnwhxxnzcolmibeivw.supabase.co";
 const SUPABASE_KEY="sb_publishable_beaJjBe1AD85BtRdn-05SA_hmi_ekQd";
 const startWeek=()=>{const t=today(),m=monday(t);return t.getDay()===0||t.getDay()===6?addD(m,7):m};
 let WEEK=startWeek();
